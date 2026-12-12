@@ -7,7 +7,7 @@ import {
   buildPoeNinjaPath,
   type PoeNinjaCategory,
 } from './poe-ninja/categoryCatalog';
-import { normalizePoeNinjaLeagueName } from './poe-ninja/leagueResolver';
+import { normalizePoeNinjaLeagueName } from '../../shared/pricing/catalog';
 import { createPricingTransport } from './transports/createPricingTransport';
 import type { PricingTransport } from './transports/PricingTransport';
 import { pricingHistoryStore } from './history/PricingHistoryStore';

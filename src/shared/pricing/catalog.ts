@@ -16,4 +16,23 @@ function pricingSupportFor(category: PoeNinjaCategory): PoeNinjaCategoryDefiniti
 export const POE_NINJA_CATEGORIES: Readonly<Record<PoeNinjaCategory, PoeNinjaCategoryDefinition>> = Object.fromEntries([...EXCHANGE_CATEGORIES, ...STASH_CATEGORIES].map((category) => [category, { endpoint: (EXCHANGE_CATEGORIES as readonly string[]).includes(category) ? 'exchange' : 'stash', adapter: adapterFor(category), destination: destinationFor(category), pricingSupport: pricingSupportFor(category) }])) as Record<PoeNinjaCategory, PoeNinjaCategoryDefinition>;
 export const POE_NINJA_CATALOG_REVISION = '2026-08-08.1';
 export function buildPoeNinjaPath(category: PoeNinjaCategory, league: string): string { const definition = POE_NINJA_CATEGORIES[category]; return `/poe1/api/economy/${definition.endpoint === 'exchange' ? 'exchange/current/overview' : 'stash/current/item/overview'}?league=${encodeURIComponent(league)}&type=${encodeURIComponent(category)}`; }
-export function normalizePoeNinjaLeagueName(league: string): string { const normalized = league.trim(); const lower = normalized.toLowerCase(); if (lower === 'allflame' || lower === 'curse of the allflame') return 'Allflame'; if (lower === 'hardcore allflame' || lower === 'hardcore curse of the allflame') return 'Hardcore Allflame'; return normalized; }
+export function normalizePoeNinjaLeagueName(league: string): string {
+  const normalized = league.trim();
+  const lower = normalized.toLowerCase();
+  switch (lower) {
+    case 'allflame':
+    case 'curse of the allflame':
+      return 'Allflame';
+    case 'hardcore allflame':
+    case 'hardcore curse of the allflame':
+      return 'Hardcore Allflame';
+    case 'covens':
+    case 'covens of umbra':
+      return 'Covens';
+    case 'hardcore covens':
+    case 'hardcore covens of umbra':
+      return 'Hardcore Covens';
+    default:
+      return normalized;
+  }
+}

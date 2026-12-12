@@ -1,6 +1,6 @@
 # PoE data extraction
 
-The `update-poe-data` GitHub Actions workflow refreshes the application's generated Path of Exile data every day at 04:17 UTC. It also supports manual dry runs and publishing runs from the Actions UI. All work runs on a GitHub-hosted runner; no developer computer needs to remain online.
+The `update-poe-data` GitHub Actions workflow refreshes the application's generated Path of Exile data every day at 04:17 UTC. Pull requests that change the extractor or its workflow run the same export, generation, and validation against the proposed merge. These checks and manual dry runs use read-only repository access. The workflow requests the GitHub App token only for publishing runs after data validation passes.
 
 ## GitHub App setup
 
@@ -128,8 +128,8 @@ The workflow uses the App's bot identity as the commit author. No personal acces
 1. Merge the in-repository extractor and workflow onto the default branch.
 2. Open <https://github.com/Qt-dev/exile-diary/actions/workflows/update-poe-data.yml>.
 3. Select **Run workflow** and leave `publish` disabled for the first run.
-4. Confirm extraction and validation pass and the summary reports whether data changed.
-5. Run it again with `publish` enabled. If data changed, confirm the App opens `chore: refresh extracted PoE data` from `automation/poe-data-refresh`.
+4. Select the branch to validate. Optionally enter a game patch to reproduce a failure against that patch. With an empty patch input, the workflow fetches the latest patch.
+5. Confirm extraction and validation pass. To publish, select the default branch and leave the patch input empty. If data changed, confirm the App opens `chore: refresh extracted PoE data` from `automation/poe-data-refresh`.
 6. Review and merge the PR normally. Auto-merge is intentionally not enabled.
 
 The daily schedule is active only after the workflow file exists on the default branch.
@@ -157,5 +157,5 @@ The scheduled workflow fails if any other tracked path changes.
 ## Failure handling
 
 - Patch lookup, download, generation, publishing, validation, or unexpected-file failures make the workflow fail with a nonzero status.
-- The job summary records the patch, whether generated data changed, whether the same tree is already in the automation PR, and whether publishing was requested.
+- The job summary reports patch selection, export, generation, and validation status even when extraction fails. The export step log gives the missing game path or table when the bundle layout changes.
 - Rerun a failed job after an upstream outage. Use a manual publishing run for urgent patch launches instead of changing the daily schedule.
