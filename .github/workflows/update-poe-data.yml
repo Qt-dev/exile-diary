@@ -3,6 +3,10 @@ name: update-poe-data
 on:
   schedule:
     - cron: '17 4 * * *'
+  pull_request:
+    paths:
+      - '.github/workflows/update-poe-data.yml'
+      - 'tools/poe-data-extractor/**'
   workflow_dispatch:
     inputs:
       publish:
@@ -10,12 +14,16 @@ on:
         required: false
         default: false
         type: boolean
+      patch:
+        description: 'Game patch to validate in a dry run (blank uses latest)'
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: poe-data-extraction
+  group: poe-data-extraction-${{ (github.event_name == 'schedule' || inputs.publish == true) && 'publish' || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -24,6 +32,7 @@ jobs:
     timeout-minutes: 30
     env:
       UPDATE_BRANCH: automation/poe-data-refresh
+      PUBLISH_REQUESTED: ${{ github.event_name == 'schedule' || inputs.publish == true }}
       DATA_PATHS: |
         tools/poe-data-extractor/data/config.json
         src/helpers/data/areas.json
@@ -34,21 +43,23 @@ jobs:
         src/helpers/data/events.json
 
     steps:
-      - name: Create data updater token
-        id: app-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
-        with:
-          app-id: ${{ vars.POE_DATA_APP_ID }}
-          private-key: ${{ secrets.POE_DATA_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
+      - name: Validate publication inputs
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        shell: bash
+        env:
+          REQUESTED_PATCH: ${{ inputs.patch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ -n "$REQUESTED_PATCH" || "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "::error::To publish, select the default branch and leave the patch input blank."
+            exit 1
+          fi
 
-      - name: Check out the default branch
+      - name: Check out the triggering revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
-          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -63,30 +74,58 @@ jobs:
       - name: Test extractor
         run: npm test --prefix tools/poe-data-extractor
 
-      - name: Extract data
-        run: npm run data:extract
+      - name: Select game patch
+        id: patch
+        env:
+          POE_DATA_PATCH: ${{ inputs.patch }}
+        shell: bash
+        run: |
+          npm --prefix tools/poe-data-extractor run update-patch
+          patch=$(node -p "require('./tools/poe-data-extractor/data/config.json').patch")
+          printf 'version=%s\n' "$patch" >> "$GITHUB_OUTPUT"
+
+      - name: Export game files and tables
+        id: export
+        run: npm --prefix tools/poe-data-extractor run export
+
+      - name: Generate application data
+        id: generate
+        run: |
+          npm --prefix tools/poe-data-extractor run generate
+          npm --prefix tools/poe-data-extractor run publish
 
       - name: Validate generated data
+        id: validate
         run: |
           npm run data:check
           npm --prefix tools/poe-data-extractor run check-changes
           git diff --check
 
+      - name: Create data updater token
+        if: env.PUBLISH_REQUESTED == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          app-id: ${{ vars.POE_DATA_APP_ID }}
+          private-key: ${{ secrets.POE_DATA_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Inspect generated changes
         id: changes
         shell: bash
         env:
-          PUBLISH_REQUESTED: ${{ github.event_name == 'schedule' || inputs.publish }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          patch=$(node -p "require('./tools/poe-data-extractor/data/config.json').patch")
           changed=false
           already_published=false
           publish=false
 
           if ! git diff --quiet -- $DATA_PATHS; then
             changed=true
+          fi
+          if [ "$changed" = "true" ] && [ "$PUBLISH_REQUESTED" = "true" ]; then
             if git ls-remote --exit-code --heads origin "$UPDATE_BRANCH" >/dev/null 2>&1; then
               git fetch origin "+$UPDATE_BRANCH:refs/remotes/origin/$UPDATE_BRANCH"
               pr_number=$(gh pr list \
@@ -99,30 +138,16 @@ jobs:
                 already_published=true
               fi
             fi
-            if [ "$already_published" != "true" ] && [ "$PUBLISH_REQUESTED" = "true" ]; then
+            if [ "$already_published" != "true" ]; then
               publish=true
             fi
           fi
 
           {
-            echo "patch=$patch"
             echo "changed=$changed"
             echo "already-published=$already_published"
             echo "publish=$publish"
           } >> "$GITHUB_OUTPUT"
-
-      - name: Summarize extraction
-        shell: bash
-        run: |
-          {
-            echo "## PoE data extraction"
-            echo
-            echo "- Patch: \`${{ steps.changes.outputs.patch }}\`"
-            echo "- Changed from default branch: \`${{ steps.changes.outputs.changed }}\`"
-            echo "- Already present in automation PR: \`${{ steps.changes.outputs.already-published }}\`"
-            echo "- Publish requested: \`${{ github.event_name == 'schedule' || inputs.publish }}\`"
-            echo "- Publishing this run: \`${{ steps.changes.outputs.publish }}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Configure GitHub App author
         if: steps.changes.outputs.publish == 'true'
@@ -139,11 +164,14 @@ jobs:
       - name: Commit and push data update
         if: steps.changes.outputs.publish == 'true'
         shell: bash
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           git switch -C "$UPDATE_BRANCH"
           git add -- $DATA_PATHS
           git commit -m "chore: refresh extracted PoE data"
-          git push --force-with-lease origin "HEAD:refs/heads/$UPDATE_BRANCH"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            push --force-with-lease origin "HEAD:refs/heads/$UPDATE_BRANCH"
 
       - name: Create or update data pull request
         if: steps.changes.outputs.publish == 'true'
@@ -151,7 +179,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
-          PATCH: ${{ steps.changes.outputs.patch }}
+          PATCH: ${{ steps.patch.outputs.version }}
         run: |
           body_file="$RUNNER_TEMP/poe-data-pr.md"
           {
@@ -182,3 +210,30 @@ jobs:
               --title "chore: refresh extracted PoE data" \
               --body-file "$body_file"
           fi
+
+      - name: Summarize extraction
+        if: always()
+        shell: bash
+        env:
+          GAME_PATCH: ${{ steps.patch.outputs.version }}
+          PATCH_STATUS: ${{ steps.patch.outcome }}
+          EXPORT_STATUS: ${{ steps.export.outcome }}
+          GENERATE_STATUS: ${{ steps.generate.outcome }}
+          VALIDATE_STATUS: ${{ steps.validate.outcome }}
+          GENERATED_CHANGES: ${{ steps.changes.outputs.changed }}
+          ALREADY_PUBLISHED: ${{ steps.changes.outputs.already-published }}
+          PUBLISH_NEEDED: ${{ steps.changes.outputs.publish }}
+        run: |
+          {
+            echo "## PoE data extraction"
+            echo
+            echo "- Patch: \`${GAME_PATCH:-unresolved}\`"
+            echo "- Patch selection: \`${PATCH_STATUS:-skipped}\`"
+            echo "- Game data export: \`${EXPORT_STATUS:-skipped}\`"
+            echo "- Dataset generation: \`${GENERATE_STATUS:-skipped}\`"
+            echo "- Dataset validation: \`${VALIDATE_STATUS:-skipped}\`"
+            echo "- Changed from checkout: \`${GENERATED_CHANGES:-unknown}\`"
+            echo "- Already present in automation PR: \`${ALREADY_PUBLISHED:-unknown}\`"
+            echo "- Publish requested: \`$PUBLISH_REQUESTED\`"
+            echo "- Publish needed: \`${PUBLISH_NEEDED:-unknown}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

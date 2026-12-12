@@ -27,6 +27,10 @@ jest.mock('../../../src/main/db/rates', () => ({
   default: dbMock,
 }));
 
+jest.mock('../../../src/main/pricing/history/PricingHistoryStore', () => ({
+  pricingHistoryStore: { eagerSync: jest.fn().mockResolvedValue(undefined) },
+}));
+
 describe('PricingService poe.ninja league names', () => {
   beforeEach(() => {
     jest.resetModules();
@@ -40,6 +44,9 @@ describe('PricingService poe.ninja league names', () => {
     ['Curse of the Allflame', 'Allflame'],
     ['Hardcore Allflame', 'Hardcore Allflame'],
     ['Hardcore Curse of the Allflame', 'Hardcore Allflame'],
+    ['Covens', 'Covens'],
+    [' covens of umbra ', 'Covens'],
+    ['Hardcore Covens of Umbra', 'Hardcore Covens'],
     ['Standard', 'Standard'],
   ])('normalizes %s to %s', (league, expected) => {
     const { normalizeNinjaLeagueName } = require('../../../src/main/pricing/PricingService');
@@ -47,15 +54,18 @@ describe('PricingService poe.ninja league names', () => {
     expect(normalizeNinjaLeagueName(league)).toBe(expected);
   });
 
-  it('uses the canonical Allflame identifier in poe.ninja URLs', () => {
+  it.each([
+    ['Curse of the Allflame', 'Allflame'],
+    ['Covens of Umbra', 'Covens'],
+  ])('uses the canonical identifier for %s in poe.ninja URLs', (league, id) => {
     settingsGetMock.mockReturnValue({
-      league: 'Curse of the Allflame',
+      league,
       leagueOverride: '',
     });
     const rateGetter = require('../../../src/main/pricing/PricingService').default;
 
     expect(rateGetter.getNinjaURL('Map')).toBe(
-      '/poe1/api/economy/stash/current/item/overview?league=Allflame&type=Map'
+      `/poe1/api/economy/stash/current/item/overview?league=${id}&type=Map`
     );
   });
 

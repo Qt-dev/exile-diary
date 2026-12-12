@@ -8,7 +8,13 @@ import { updatePatchConfig } from '../updateConfig.js';
 async function createConfig(patch = '3.28.0.16') {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'poe-data-config-'));
   const configPath = path.join(directory, 'config.json');
-  await fs.writeFile(configPath, `{\n  "patch": "${patch}"\n}\n`);
+  await fs.writeFile(
+    configPath,
+    JSON.stringify({
+      patch,
+      files: ['Metadata/StatDescriptions/stat_descriptions.txt'],
+    }, null, 2)
+  );
   return { configPath, directory };
 }
 
@@ -50,6 +56,20 @@ test('does not rewrite an unchanged config', async (context) => {
 
   assert.deepEqual(result, { changed: false, patch: '3.28.0.16' });
   assert.equal((await fs.stat(configPath)).mtimeMs, before.mtimeMs);
+});
+
+test('selects the stat description format for the requested patch without a network lookup', async (context) => {
+  const { configPath, directory } = await createConfig();
+  context.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const fetchImpl = () => assert.fail('A pinned patch should bypass the latest patch service');
+
+  for (const [requestedPatch, extension] of [['3.30.0.6', 'csd'], ['3.29.3.1.4', 'txt']]) {
+    const result = await updatePatchConfig({ configPath, requestedPatch, fetchImpl });
+    const config = JSON.parse(await fs.readFile(configPath, 'utf8'));
+
+    assert.deepEqual(result, { changed: true, patch: requestedPatch });
+    assert.deepEqual(config.files, [`Metadata/StatDescriptions/stat_descriptions.${extension}`]);
+  }
 });
 
 for (const invalidPatch of ['', 'not-a-patch', '<html>failure</html>', '3.29.0.1.2.3']) {

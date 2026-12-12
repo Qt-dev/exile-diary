@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 /**
- * Parser for Path of Exile stat_descriptions.txt file
+ * Parser for Path of Exile stat descriptions
  * Converts the specialized format into structured JSON
  */
 const parseStatDescriptions = () => {
@@ -11,10 +11,18 @@ const parseStatDescriptions = () => {
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
 
-  // Path to the input file relative to this script
+  const configPath = path.join(__dirname, '../data/config.json');
+  const { files } = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  const statDescriptions = files?.find((file) =>
+    /^Metadata\/StatDescriptions\/stat_descriptions\.(?:txt|csd)$/.test(file)
+  );
+  if (!statDescriptions) {
+    throw new Error(`No stat descriptions source configured in ${configPath}`);
+  }
   const inputFilePath = path.join(
     __dirname,
-    '../data/files/Metadata@StatDescriptions@stat_descriptions.txt'
+    '../data/files',
+    statDescriptions.replaceAll('/', '@')
   );
   // Path to output file
   const outputFilePath = path.join(__dirname, '../output/temp/stat_descriptions.json');

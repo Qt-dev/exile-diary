@@ -67,7 +67,7 @@
         "target": "Izaro"
       }
     },
-    "Oh, the weary traveler draws close to the end of the path.": {
+    "Oh, the weary traveller draws close to the end of the path.": {
       "id": "Izaro1_Prefight",
       "npc": "Izaro",
       "category": "Labyrinth",
@@ -229,7 +229,7 @@
       }
     },
     "Behold the face of your unmaking!": {
-      "id": "ShaperHalfHealthA",
+      "id": "ShaperHalfHealthA_MoraEmpowerment",
       "npc": "The Shaper",
       "category": "Shaper",
       "type": "BossFight",
@@ -330,7 +330,7 @@
         "beastType": "yellow"
       }
     },
-    "Great job, Exile! Einhar will take the captured beast to the Menagerie.": {
+    "Great job, exile! Einhar will take the captured beast to the Menagerie.": {
       "id": "EinharSpecialBeastCapture1",
       "npc": "Einhar, Beastmaster",
       "category": "Beasts",
@@ -339,7 +339,7 @@
         "beastType": "red"
       }
     },
-    "The First Ones look upon this capture with pride, Exile. You hunt well.": {
+    "The First Ones look upon this capture with pride, exile. You hunt well.": {
       "id": "EinharSpecialBeastCapture2",
       "npc": "Einhar, Beastmaster",
       "category": "Beasts",
@@ -366,7 +366,7 @@
         "action": "start"
       }
     },
-    "Prove to the First Ones you are worthy, Exile!": {
+    "Prove to the First Ones you are worthy, exile!": {
       "id": "EinharBeastcraftStart2",
       "npc": "Einhar, Beastmaster",
       "category": "Beasts",
@@ -524,14 +524,14 @@
         "roomName": "Atlas of Worlds"
       }
     },
-    "How is this possible!? She should be long dead!": {
+    "How is this possible!?": {
       "id": "AlvaTempleFeature_QueensChambersIII",
       "npc": "Alva, Master Explorer",
       "category": "Incursion",
       "type": "TempleRoom",
       "arguments": {
         "roomId": "QueensChambersIII",
-        "roomName": "Throne of Atziri"
+        "roomName": "Cradle of Creation"
       }
     },
     "What a pack-rat! These relics will fetch a pretty penny back home!": {
@@ -564,7 +564,7 @@
         "roomName": "Shrine of Unmaking"
       }
     },
-    "You must've really shaken them, Exile. Look how much they wanted to protect themselves.": {
+    "You must've really shaken them, exile. Look how much they wanted to protect themselves.": {
       "id": "AlvaTempleFeature_ArmourRoomIII",
       "npc": "Alva, Master Explorer",
       "category": "Incursion",
@@ -634,7 +634,7 @@
         "roomName": "Glittering Halls"
       }
     },
-    "Colour me impressed, Exile. This is elaborate.": {
+    "Colour me impressed, exile. This is elaborate.": {
       "id": "AlvaTempleFeature_WorkshopIII",
       "npc": "Alva, Master Explorer",
       "category": "Incursion",
@@ -694,7 +694,7 @@
         "roomName": "Conduit of Lightning"
       }
     },
-    "Careful Exile... Something unseen still dwells here.": {
+    "Careful, exile... Something unseen still dwells here.": {
       "id": "AlvaTempleFeature_LegionRoomIII",
       "npc": "Alva, Master Explorer",
       "category": "Incursion",
@@ -2239,7 +2239,7 @@
         "action": "defeated"
       }
     },
-    "You're making my life complicated, Exile.": {
+    "You're making my life complicated, exile.": {
       "id": "ToraDefeatedSix",
       "npc": "Tora, the Culler",
       "category": "Betrayal",
@@ -2559,7 +2559,7 @@
         "action": "defeated"
       }
     },
-    "Ow! Ah ah ah ow! You hit me in the eyeball! Why the eyeball, Exile?": {
+    "Ow! Ah ah ah ow! You hit me in the eyeball! Why the eyeball, exile?": {
       "id": "GuffDefeatedThree",
       "npc": "Guff \"Tiny\" Grenn",
       "category": "Betrayal",
@@ -2799,7 +2799,7 @@
         "action": "defeated"
       }
     },
-    "You... went for the wrong person, Exile...": {
+    "You... went for the wrong person, exile...": {
       "id": "JanusDefeatedTen",
       "npc": "Janus Perandus",
       "category": "Betrayal",
@@ -3099,7 +3099,7 @@
         "action": "defeated"
       }
     },
-    "More deals, Exile?": {
+    "More deals, exile?": {
       "id": "GraviciusDefeatedFive",
       "npc": "Gravicius Reborn",
       "category": "Betrayal",
@@ -3159,7 +3159,7 @@
         "action": "defeated"
       }
     },
-    "Bring your Inquisition, Exile. I guarantee I've personally run far worse than your darkest imagining.": {
+    "Bring your Inquisition, exile. I guarantee I've personally run far worse than your darkest imagining.": {
       "id": "GraviciusSafehouseLeaderDefeatedZero",
       "npc": "Gravicius Reborn",
       "category": "Betrayal",
@@ -3179,7 +3179,7 @@
         "action": "defeated"
       }
     },
-    "Off the gears you fall, Exile, whipping into darkness, drained of life by the vampire Time.": {
+    "Off the gears you fall, exile, whipping into darkness, drained of life by the vampire Time.": {
       "id": "RikerKillPlayerZero",
       "npc": "Riker Maloney, Midnight Tinkerer",
       "category": "Betrayal",
@@ -3469,7 +3469,7 @@
         "action": "defeated"
       }
     },
-    "Our flames... ebb and flow, Exile.": {
+    "Our flames... ebb and flow, exile.": {
       "id": "KorellDefeatedEight",
       "npc": "Korell Goya, Son of Stone",
       "category": "Betrayal",
@@ -3699,7 +3699,7 @@
         "action": "defeated"
       }
     },
-    "Don't do this, Exile. You can still join us. It's your chance to bring back anyone you've ever loved or cared about.": {
+    "Don't do this, exile. You can still join us. It's your chance to bring back anyone you've ever loved or cared about.": {
       "id": "CatarinaDowned",
       "npc": "Catarina, Master of Undeath",
       "category": "Betrayal",
@@ -3808,14 +3808,13 @@
       }
     },
     "Valdo had some ingenious designs hidden in his memories... observe!": {
-      "id": "VenariusBossFightGolemOne",
+      "id": "VenariusBossFightGolemOne_MoraEmpowerment",
       "npc": "Venarius",
       "category": "Synthesis",
       "type": "BossFight",
       "arguments": {
         "synthesis": true,
-        "action": "start",
-        "enemy": "Fractal Gargantuan"
+        "action": "unknown"
       }
     },
     "Valdo's designs were flawed.": {
@@ -5348,7 +5347,7 @@
         "wave": "6"
       }
     },
-    "You can't get rid of me, Exile. I am you.": {
+    "You can't get rid of me, exile. I am you.": {
       "id": "DeliriumVoiceSimulacrum6-",
       "npc": "Strange Voice",
       "category": "Delirium",
@@ -5378,7 +5377,7 @@
         "wave": "10"
       }
     },
-    "Believe me, you will fall, Exile.": {
+    "Believe me, you will fall, exile.": {
       "id": "DeliriumVoiceSimulacrum9-",
       "npc": "Strange Voice",
       "category": "Delirium",
@@ -6075,7 +6074,7 @@
         "action": "defeated"
       }
     },
-    "My favorite outcome.": {
+    "My favourite outcome.": {
       "id": "MavenTier5BossVictory52",
       "npc": "The Maven",
       "category": "Maven",
@@ -6126,6 +6125,16 @@
       "category": "Maven",
       "type": "BossFight",
       "arguments": {
+        "action": "defeated"
+      }
+    },
+    "Yes! Hurry!": {
+      "id": "ZanaElderBossWarning_MoraResponse",
+      "npc": "Mora of Umbra",
+      "category": "Elder",
+      "type": "BossFight",
+      "arguments": {
+        "boss": "Elder",
         "action": "defeated"
       }
     },
@@ -6487,6 +6496,15 @@
       "type": "Activation",
       "arguments": {
         "name": "Blood Shrine of Toads"
+      }
+    },
+    "Blessed, warts and all.": {
+      "id": "BloodShrineToadAlt",
+      "npc": "Unknown",
+      "category": "Shrines",
+      "type": "Activation",
+      "arguments": {
+        "name": "Blood Shrine of Toadsblessing"
       }
     },
     "Murderous Crows flock above.": {
@@ -6964,15 +6982,15 @@
       }
     },
     "Unknown": {
-      "id": "EnableFaridunModifiers",
+      "id": "DaemonGrantProximityShield",
       "npc": "The Trialmaster",
       "category": "Ultimatum",
       "type": "Activation",
       "arguments": {
-        "name": "",
+        "name": "Protective Barrier",
         "tier": 1,
         "npcTextAudioId": "Unknown",
-        "description": ""
+        "description": "You periodically gain a Proximity Shield"
       }
     },
     "Stray too far and find pain.": {
